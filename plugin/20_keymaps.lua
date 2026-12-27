@@ -246,4 +246,19 @@ nmap_leader('vv', '<Cmd>lua MiniVisits.add_label("core")<CR>',    'Add "core" la
 nmap_leader('vV', '<Cmd>lua MiniVisits.remove_label("core")<CR>', 'Remove "core" label')
 nmap_leader('vl', '<Cmd>lua MiniVisits.add_label()<CR>',          'Add label')
 nmap_leader('vL', '<Cmd>lua MiniVisits.remove_label()<CR>',       'Remove label')
+
+
+vim.api.nvim_create_autocmd('LspAttach', {
+  callback = function(args)
+    local client = vim.lsp.get_client_by_id(args.data.client_id)
+
+    if client and client.name == 'clangd' then
+      vim.keymap.set('n', '<Leader>lc', '<Cmd>LspClangdSwitchSourceHeader<CR>', {
+        buffer = args.buf,
+        desc = 'Switch source/header',
+      })
+    end
+  end,
+})
+
 -- stylua: ignore end

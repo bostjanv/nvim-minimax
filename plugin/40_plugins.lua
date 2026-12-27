@@ -61,6 +61,13 @@ now_if_args(function()
     -- - Execute `:=require('nvim-treesitter').get_available()`
     -- - Visit 'SUPPORTED_LANGUAGES.md' file at
     --   https://github.com/nvim-treesitter/nvim-treesitter/blob/main
+    'bash',
+    'c',
+    'cpp',
+    'go',
+    'rust',
+    'python',
+    'rust',
   }
   local isnt_installed = function(lang)
     return #vim.api.nvim_get_runtime_file('parser/' .. lang .. '.*', false) == 0
@@ -107,6 +114,14 @@ now_if_args(function()
   -- vim.lsp.enable({
   --   -- For example, if `lua-language-server` is installed, use `'lua_ls'` entry
   -- })
+  vim.lsp.enable({
+      'lua_ls',
+      'gopls',
+      'clangd',
+      'ty',
+      'ruff',
+      'rust_analyzer',
+  })
 end)
 
 -- Formatting =================================================================
@@ -132,6 +147,23 @@ later(function()
     -- Map of filetype to formatters
     -- Make sure that necessary CLI tool is available
     -- formatters_by_ft = { lua = { 'stylua' } },
+    formatters_by_ft = {
+      lua = { 'stylua' },
+      python = {
+        'ruff_fix',
+        'ruff_organize_imports',
+        'ruff_format'
+      },
+    },
+
+    format_on_save = function(bufnr)
+      if vim.bo[bufnr].filetype == 'python' then
+        return {
+          timeout_ms = 1000,
+          lsp_format = 'never',
+        }
+      end
+    end,
   })
 end)
 
